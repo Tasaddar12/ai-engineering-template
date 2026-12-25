@@ -9,6 +9,34 @@ from .core import Failure, read, root
 from .text import split_frontmatter
 
 NAMESPACE = Path(__file__).resolve().parents[3]
+# Keep in step with the table in references/model-profiles.md; a test compares them.
+PROFILES = ("quality", "balanced", "budget", "adaptive")
+MODEL_PROFILES = {
+    "planner": ("opus", "opus", "sonnet", "opus"),
+    "executor": ("opus", "sonnet", "sonnet", "sonnet"),
+    "phase-researcher": ("opus", "sonnet", "haiku", "sonnet"),
+    "debugger": ("opus", "sonnet", "sonnet", "opus"),
+    "debug-session-manager": ("opus", "sonnet", "sonnet", "opus"),
+    "security-auditor": ("opus", "sonnet", "sonnet", "opus"),
+    "code-reviewer": ("opus", "sonnet", "sonnet", "sonnet"),
+    "code-fixer": ("opus", "sonnet", "sonnet", "sonnet"),
+    "doc-writer": ("opus", "sonnet", "haiku", "sonnet"),
+    "ui-researcher": ("opus", "sonnet", "haiku", "sonnet"),
+    "verifier": ("sonnet", "sonnet", "haiku", "sonnet"),
+    "codebase-mapper": ("sonnet", "haiku", "haiku", "haiku"),
+    **{role: ("sonnet", "sonnet", "haiku", "haiku") for role in (
+        "plan-checker", "integration-checker", "nyquist-auditor", "pattern-mapper",
+        "ui-checker", "ui-auditor", "doc-verifier", "dom-verifier")},
+}
+
+
+def profile_model(role):
+    profile = config.load().get("model_profile", "balanced")
+    if profile == "inherit" or role not in MODEL_PROFILES:
+        return "inherit"
+    if profile not in PROFILES:
+        raise Failure("bad-model-profile", str(profile), 2)
+    return MODEL_PROFILES[role][PROFILES.index(profile)]
 
 
 def resolve_host():
@@ -71,7 +99,7 @@ def resolve(name, kind, host=None):
         value = entry.get("effort", "inherit")
         validate_effort(value)
         return value
-    return entry.get("model", "inherit")
+    return entry.get("model") or profile_model(role)
 
 
 def native_file(role):
@@ -94,14 +122,16 @@ def resolution(args, kind):
     native = native_file(name)
     settings = config.lookup(config.load(), "agents."+name, {})
     source = name if fixed else "native-codex" if host == "codex" and native.is_file() else "config" if host == "claude" and settings else "default"
+    configured = settings if isinstance(settings, str) else settings.get("model")
+    model_source = "profile" if host == "claude" and not fixed and not configured else source
     if args.has("raw"):
         return name if kind == "agent" else effort if kind == "effort" else model
     if kind == "agent":
         return {"name": name, "agent": name, "model": model, "effort": effort, "host": host,
-                "inherit": model == "inherit", "effort_inherit": effort == "inherit", "model_source": source,
+                "inherit": model == "inherit", "effort_inherit": effort == "inherit", "model_source": model_source,
                 "effort_source": source, "native_file": str(native) if host == "codex" else None}
     value = effort if kind == "effort" else model
-    return {kind: value, "source": source, "inherit": value == "inherit", "host": host, "agent": name}
+    return {kind: value, "source": model_source if kind == "model" else source, "inherit": value == "inherit", "host": host, "agent": name}
 
 
 def classify(args):

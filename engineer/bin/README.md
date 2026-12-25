@@ -442,7 +442,8 @@ security-auditor, nyquist-auditor, ui-researcher, ui-checker, ui-auditor, scout,
 targeted-fixer, and codebase-mapper. A missing required role fails explicitly.
 Codex reads native TOML model/effort definitions from
 `bin/install-assets/codex-agents` in source, or the installed `.codex/agents`.
-Claude reads `agents.<final-role>` configuration. Scout and targeted-fixer have
+Claude reads `agents.<final-role>` configuration, then the role's model for the active
+`model_profile`. Scout and targeted-fixer have
 fixed Codex `gpt-6-luna`/`high` and Claude `haiku`/`inherit` policies.
 
 `init.phase-op`, `init.plan-phase`, `init.execute-phase`, `init.verify-work`,

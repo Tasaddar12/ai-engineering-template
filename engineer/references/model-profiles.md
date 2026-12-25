@@ -15,6 +15,22 @@ Model profiles control which Claude model each Engineer agent uses. This allows 
 | plan-checker | sonnet | sonnet | haiku | haiku | inherit |
 | integration-checker | sonnet | sonnet | haiku | haiku | inherit |
 | nyquist-auditor | sonnet | sonnet | haiku | haiku | inherit |
+| debug-session-manager | opus | sonnet | sonnet | opus | inherit |
+| security-auditor | opus | sonnet | sonnet | opus | inherit |
+| code-reviewer | opus | sonnet | sonnet | sonnet | inherit |
+| code-fixer | opus | sonnet | sonnet | sonnet | inherit |
+| doc-writer | opus | sonnet | haiku | sonnet | inherit |
+| ui-researcher | opus | sonnet | haiku | sonnet | inherit |
+| pattern-mapper | sonnet | sonnet | haiku | haiku | inherit |
+| ui-checker | sonnet | sonnet | haiku | haiku | inherit |
+| ui-auditor | sonnet | sonnet | haiku | haiku | inherit |
+| doc-verifier | sonnet | sonnet | haiku | haiku | inherit |
+| dom-verifier | sonnet | sonnet | haiku | haiku | inherit |
+
+The orchestrator resolves the model and passes it on each spawn. Agent files never
+name a model: the sources carry no `model:` key and the installer removes one if present.
+On Claude, `agents.<role>.model` in `.planning/config.yaml` overrides the profile for one role.
+Codex reads its native agent definitions instead of this table.
 
 ## Per-Phase-Type Model Map 
 
@@ -261,8 +277,8 @@ Verification requires goal-backward reasoning - checking if code *delivers* what
 **Why Haiku for codebase-mapper?**
 Read-only exploration and pattern extraction. No reasoning required, just structured output from file contents.
 
-**Why `inherit` instead of passing `opus` directly?**
-Claude Code's `"opus"` alias maps to a specific model version. Organizations may block older opus versions while allowing newer ones. Engineer returns `"inherit"` for opus-tier agents, causing them to use whatever opus version the user has configured in their session. This avoids version conflicts and silent fallbacks to Sonnet.
+**Why pass `opus` directly instead of `inherit`?**
+An `inherit` result follows the session, so a planner started from a Sonnet session would silently run on Sonnet. Engineer returns `"opus"` for opus-tier agents so the profile decides. If an organization blocks the version behind the `opus` alias, set `agents.<role>.model` to `inherit` or to an allowed model.
 
 **Why `inherit` profile?**
 Some runtimes let users switch models at runtime (`/model`). The `inherit` profile keeps all Engineer subagents aligned to that live selection.

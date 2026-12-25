@@ -54,8 +54,8 @@ No model parameter is passed at all — `planner_model` resolved to `"inherit"` 
 omitting it inherits the orchestrator's model. Passing either value through as an argument
 instead 404s on non-Claude runtimes.
 
-This is not cosmetic, and both values really occur. `model_profile: "inherit"` — and any
-opus-tier agent — resolves to the literal string `"inherit"`. `resolve_model_ids: "omit"`
+This is not cosmetic, and both values really occur. `model_profile: "inherit"`
+resolves to the literal string `"inherit"`. `resolve_model_ids: "omit"`
 resolves to the **empty string** whenever the project sets it explicitly or the active
 runtime has no native tier aliases; an agent type absent from the profile table takes that
 same empty-string path, because it has no tier for the earlier steps to resolve. Emitting
@@ -68,10 +68,9 @@ silently invents a value. `tests/model-omit-when-inherit-guard.test.cjs` enforce
 
 ## Profile semantics
 
-**Note:** Opus-tier agents resolve to `"inherit"` (not `"opus"`). This causes the agent to
-use the parent session's model, avoiding conflicts with organization policies that may
-block specific opus versions — and, per the rule above, means the `model=` parameter is
-omitted rather than set.
+**Note:** Opus-tier agents resolve to `"opus"`, so the profile applies whatever model the
+parent session runs. Set `agents.<role>.model: inherit` to follow the session instead; per
+the rule above, the `model=` parameter is then omitted rather than set.
 
 If `model_profile` is `"adaptive"`, agents resolve to role-based assignments (opus/sonnet/
 haiku based on agent type).

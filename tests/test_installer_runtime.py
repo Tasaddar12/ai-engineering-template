@@ -188,6 +188,16 @@ else:
                     skills = self.target / ('.agents/skills' if host == 'codex' else '.claude/skills')
                     self.assertFalse((skills / 'standards').exists())
 
+    def test_claude_install_leaves_model_choice_to_the_orchestrator(self):
+        self.install("claude")
+        agents = [path for path in (self.target/".claude/agents").glob("*.md") if path.name != "AGENT.md"]
+        self.assertGreaterEqual(len(agents), 20)
+        for path in agents:
+            header = path.read_text(encoding="utf-8").split("---", 2)[1]
+            self.assertNotRegex(header, r"(?m)^model\s*:", path.name)
+        planner = (self.target/".claude/agents/planner.md").read_text(encoding="utf-8").split("---", 2)[1]
+        self.assertRegex(planner, r"(?m)^effort: medium$")
+
     def test_project_github_templates_preserve_customizations_and_share_hosts(self):
         self.install('codex')
         self.assertTrue(self.install('claude')['complete'])
