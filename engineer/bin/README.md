@@ -433,7 +433,7 @@ All `init.*` results include these keys:
 | `section_manifest` | null: load kept workflow steps as the safe superset |
 | `models`, `efforts` | maps keyed by final role name |
 | `<role_with_underscores>_model`, `<role_with_underscores>_effort` | same per-role values as maps |
-| `researcher_model/effort`, `checker_model/effort`, `reviewer_model/effort`, `fixer_model/effort` | aliases for phase-researcher, plan-checker, code-reviewer, code-fixer |
+| `researcher_model/effort`, `checker_model/effort`, `reviewer_model/effort`, `fixer_model/effort`, `mapper_model/effort` | aliases for phase-researcher, plan-checker, code-reviewer, targeted-fixer, codebase-mapper |
 | `fix` | explicit `--fix` echo |
 
 Role maps cover executor, planner, verifier, phase-researcher, plan-checker,
@@ -442,7 +442,8 @@ security-auditor, nyquist-auditor, ui-researcher, ui-checker, ui-auditor, scout,
 targeted-fixer, and codebase-mapper. A missing required role fails explicitly.
 Codex reads native TOML model/effort definitions from
 `bin/install-assets/codex-agents` in source, or the installed `.codex/agents`.
-Claude reads `agents.<final-role>` configuration. Scout and targeted-fixer have
+Claude reads `agents.<final-role>` configuration, then the role's model for the active
+`model_profile`. Scout and targeted-fixer have
 fixed Codex `gpt-6-luna`/`high` and Claude `haiku`/`inherit` policies.
 
 `init.phase-op`, `init.plan-phase`, `init.execute-phase`, `init.verify-work`,

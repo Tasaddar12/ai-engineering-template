@@ -550,9 +550,10 @@ Read and execute `engineer/workflows/execute-phase/steps/per-plan-worktree-gate.
 
    **Isolated native agent dispatch:**
 
-   Before spawning, capture the current HEAD:
+   Before spawning, resolve the routed role's model and capture the current HEAD:
 
    ```bash
+   EXECUTOR_MODEL=$(engineer_run query resolve-model "{EXECUTOR_TYPE}" --raw) || exit $?
    EXPECTED_BASE=$(git rev-parse HEAD)
    DISPATCH_TS=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
    EXPECTED_BRANCH=$(git rev-parse --abbrev-ref HEAD)
@@ -580,10 +581,9 @@ Read and execute `engineer/workflows/execute-phase/steps/per-plan-worktree-gate.
    Agent(
     subagent_type="{EXECUTOR_TYPE}",
     description="Execute plan {plan_number} of phase {phase_number}",
-     # Only include model= when executor_model is an explicit model name.
-     # When executor_model is "inherit", omit this parameter entirely so
-     # Claude Code inherits the orchestrator model automatically.
-     model="{executor_model}",  # omit this line when executor_model == "inherit"
+     # Only include model= when EXECUTOR_MODEL is an explicit model name.
+     # When EXECUTOR_MODEL is "inherit" or empty, omit this parameter entirely.
+     model="{EXECUTOR_MODEL}",  # omit this line when EXECUTOR_MODEL == "inherit"
      # The host's OWN declared isolation flag (`harnessFlag` from
      # `dispatch-isolation --json`; see the isolation-dispatch fragment).
      # Emit the declared token — do NOT hardcode a runtime's flag.

@@ -75,6 +75,7 @@ ENGINEER_ARGS=${ENGINEER_ARGS%$'\n'}
 # with the single-canonical-preamble parity invariant. This block only runs on the
 # `auto-remap` directive, which is always reached after the drift check above has run.
 AGENT_SKILLS_MAPPER=$(engineer_run query agent-skills codebase-mapper )
+MAPPER_MODEL=$(engineer_run query resolve-model codebase-mapper --raw)
 ```
 
 Then spawn `codebase-mapper` agents with the `--paths` hint (runs in a subagent — no output until it returns, ~1–5 min; expected, not a freeze):
@@ -82,6 +83,7 @@ Then spawn `codebase-mapper` agents with the `--paths` hint (runs in a subagent 
 ```text
 Agent(
   subagent_type="codebase-mapper",
+  model="{MAPPER_MODEL}",  # omit this line when MAPPER_MODEL is inherit or empty
   description="Incremental codebase remap (drift)",
   prompt="Focus: arch
 Today's date: {date}

@@ -316,12 +316,10 @@ def exports(source, pin, target, host, scope, no_hooks=False):
             text = transformed.decode('utf-8')
             if text.startswith('---'):
                 pieces = text.split('---', 2)
+                # The orchestrator chooses each model at spawn time, so an
+                # exported role never names one. Effort has no per-role profile.
                 header = re.sub(r'(?m)^(?:model|effort):[^\n]*\n?', '', pieces[1])
-                role = PurePosixPath(name).stem
-                defaults = {'scout': 'haiku', 'targeted-fixer': 'haiku', 'executor': 'sonnet', 'planner': 'opus'}
-                if role in defaults:
-                    header += '\nmodel: ' + defaults[role] + '\n'
-                if role == 'planner':
+                if PurePosixPath(name).stem == 'planner':
                     header += 'effort: medium\n'
                 transformed = ('---' + header + '---' + pieces[2]).encode('utf-8')
         destination = (skills_directory(host) + name[len('skills'):]

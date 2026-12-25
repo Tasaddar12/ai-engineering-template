@@ -14,6 +14,8 @@ default `executor`. `plan_json` (the current plan's object from
 - When routing is enabled AND the hint is non-empty AND the named agent resolves
   on the active runtime, `EXECUTOR_TYPE` becomes the hint. Otherwise it stays
   `executor`.
+- The dispatch resolves `EXECUTOR_MODEL` for the routed type, not for `executor`. A specialist
+  with no profile entry resolves to `inherit`; omit `model=` so its own setting applies.
 - The resolved `EXECUTOR_TYPE` is used as `subagent_type` in BOTH worktree and
   sequential dispatch (sequential reuses the worktree-mode `Agent()` template).
 
