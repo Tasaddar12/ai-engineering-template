@@ -28,8 +28,7 @@ Deviations:
 - The omit-rule marker is ``<!-- model-omit-on-inherit -->`` (shipped content here carries
   no issue-number prefix).
 - The ``resolve-model <unknown-agent>`` -> empty string check is not ported: this
-  runtime has no ``MODEL_PROFILES`` table or ``unknown_agent`` flag and raises
-  ``agent-not-found`` instead (see the test module's skip).
+  runtime has no ``unknown_agent`` flag and raises ``agent-not-found`` instead (see the test module's skip).
 - The fast-check property tests use a seeded stdlib generator in the test module.
 """
 import json

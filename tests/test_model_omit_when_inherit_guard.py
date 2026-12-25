@@ -190,7 +190,7 @@ class ShipHook(unittest.TestCase):
         self.assertEqual(2, len(guard.ship_hook_violations("nothing here\n")))
         self.assertEqual(1, len(guard.ship_hook_violations(good + 'HOOK_AGENT="$x"\n')))
 
-    @unittest.skip("MODEL_PROFILES table and resolve-model unknown_agent flag absent in this repo "
+    @unittest.skip("resolve-model unknown_agent flag absent in this repo "
                    "(resolve-model raises agent-not-found for an unknown agent)")
     def test_unknown_agent_resolves_to_empty_model(self):
         pass

@@ -287,7 +287,7 @@ Display blocking issues. Proceed to step 9.
 Track `revision_count` (starts at 0).
 
 **If `revision_count` < 2:**
-- Re-spawn ui-researcher with revision context. `revision_count` is incremented on the
+- Re-spawn ui-researcher with revision context and model="{UI_RESEARCHER_MODEL}" (omit on inherit/empty). `revision_count` is incremented on the
   researcher's RETURN, not here — a return of `## REVISION_CONFLICT` must not spend an
   iteration, and an increment made before dispatch cannot be withheld afterwards:
 

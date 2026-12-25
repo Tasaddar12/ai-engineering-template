@@ -433,7 +433,7 @@ All `init.*` results include these keys:
 | `section_manifest` | null: load kept workflow steps as the safe superset |
 | `models`, `efforts` | maps keyed by final role name |
 | `<role_with_underscores>_model`, `<role_with_underscores>_effort` | same per-role values as maps |
-| `researcher_model/effort`, `checker_model/effort`, `reviewer_model/effort`, `fixer_model/effort` | aliases for phase-researcher, plan-checker, code-reviewer, code-fixer |
+| `researcher_model/effort`, `checker_model/effort`, `reviewer_model/effort`, `fixer_model/effort`, `mapper_model/effort` | aliases for phase-researcher, plan-checker, code-reviewer, targeted-fixer, codebase-mapper |
 | `fix` | explicit `--fix` echo |
 
 Role maps cover executor, planner, verifier, phase-researcher, plan-checker,

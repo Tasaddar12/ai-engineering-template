@@ -737,7 +737,7 @@ When UAT testing found issues, this sub-flow (diagnose_issues -> plan_gap_closur
 </step>
 
 <step name="plan_gap_closure">
-Spawn planner in --gaps mode against the UAT (with diagnoses), `{state_path}` (Project State), and `{roadmap_path}` (Roadmap). Each created PLAN.md MUST carry `gap_closure: true` and `gap_ids: [...]` in its frontmatter so a later verify-work resume can reconcile it.
+Spawn planner in --gaps mode, model="{planner_model}" (omit on inherit/empty), against the UAT (with diagnoses), `{state_path}` (Project State), and `{roadmap_path}` (Roadmap). Each created PLAN.md MUST carry `gap_closure: true` and `gap_ids: [...]` in its frontmatter so a later verify-work resume can reconcile it.
 
 <!-- engineer:protected -->
 > **ORCHESTRATOR RULE — CODEX RUNTIME**: After calling Agent() above, stop working on this task immediately. Do not read more files, edit code, or run tests related to this task while the subagent is active. Wait for the subagent to return its result. This prevents duplicate work, conflicting edits, and wasted context. Only resume when the subagent result is available.
@@ -765,7 +765,7 @@ On return:
 
 Display: `Sending back to planner for revision... (iteration {N}/3)`
 
-Spawn planner with revision context:
+Spawn planner with revision context, model="{planner_model}" (omit on inherit/empty):
 
 Read existing PLAN.md files. Make targeted updates to address checker issues.
 

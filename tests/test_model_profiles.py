@@ -31,6 +31,22 @@ class ProfileTable(unittest.TestCase):
                               if re.search(r"(?m)^model\s*:", frontmatter(ROOT/"agents"/(role+".md")))])
 
 
+class SpawnsCarryAModel(unittest.TestCase):
+    def test_every_agent_call_to_a_known_role_passes_a_model(self):
+        missing, checked = [], 0
+        for path in sorted((ROOT/"engineer/workflows").rglob("*.md")):
+            text = path.read_text(encoding="utf-8")
+            for match in re.finditer(r'^\s*subagent_type="([^"]+)",?$', text, re.M):
+                if match.group(1) not in ROLES and match.group(1) != "{EXECUTOR_TYPE}":
+                    continue
+                start = text.rfind("Agent(", 0, match.start())
+                checked += 1
+                if not re.search(r'\bmodel="\{\w+\}"', text[start:text.index("```", match.end())]):
+                    missing.append("%s: %s" % (path.name, match.group(1)))
+        self.assertGreaterEqual(checked, 20)
+        self.assertEqual([], missing)
+
+
 class ProfileResolution(RuntimeCase):
     def setUp(self):
         super().setUp()
@@ -48,6 +64,17 @@ class ProfileResolution(RuntimeCase):
                          tuple(self.model(role) for role in ("planner", "executor", "plan-checker")))
         result = self.cli("resolve-model", "planner")
         self.assertEqual(("profile", False), (result["source"], result["inherit"]))
+
+    def test_workflow_packets_carry_the_profile_models(self):
+        self.put(".planning/config.yaml", "model_profile: adaptive\n")
+        for kind, field, expected in (("map-codebase", "mapper_model", "haiku"), ("quick", "planner_model", "opus"),
+                                      ("quick", "executor_model", "sonnet"), ("quick", "checker_model", "haiku")):
+            with self.subTest(kind=kind, field=field):
+                self.assertEqual(expected, self.cli("init."+kind, "example")[field])
+
+    def test_specialist_without_a_profile_keeps_its_own_model(self):
+        self.put(".claude/agents/specialist.md", "---\nname: specialist\nmodel: opus\n---\n")
+        self.assertEqual("inherit", self.model("specialist"))
 
     def test_other_profiles_and_the_default(self):
         self.assertEqual(("opus", "sonnet"), (self.model("planner"), self.model("executor")))

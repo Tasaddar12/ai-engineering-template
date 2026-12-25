@@ -25,7 +25,7 @@ def _roles(packet):
             continue
         packet[key+"_model"] = packet["models"][role] = models.resolve(role, "model")
         packet[key+"_effort"] = packet["efforts"][role] = models.resolve(role, "effort")
-    for alias, canonical in (("researcher", "phase-researcher"), ("checker", "plan-checker"), ("reviewer", "code-reviewer"), ("fixer", "targeted-fixer")):
+    for alias, canonical in (("researcher", "phase-researcher"), ("checker", "plan-checker"), ("reviewer", "code-reviewer"), ("fixer", "targeted-fixer"), ("mapper", "codebase-mapper")):
         for kind in ("model", "effort"):
             packet[alias+"_"+kind] = packet[canonical.replace("-", "_")+"_"+kind]
     packet.update({"agents_dir": str(agents), "agent_runtime": packet["host"], "agent_skill_payloads_available": False,
